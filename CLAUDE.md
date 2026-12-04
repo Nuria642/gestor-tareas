@@ -28,7 +28,7 @@ Estilos móviles: bloque `@media (max-width: 600px)` y `@media (hover: none)` al
 - **Seguridad:** el texto de las tareas se inserta con `textContent`; no usar `innerHTML` con datos del usuario.
 - **Tareas urgentes:** las de prioridad `alta` sin completar llevan la clase `urgent` (fondo parpadeante, fijo si `prefers-reduced-motion`) . Al completarlas dejan de parpadear.
 - **Mensajes por prioridad:** `PRIORITY_MESSAGES` define el texto que se muestra bajo cada tarea sin completar (alta: «¡Corre muchísima prisa!», media: «Esto es poca cosa», baja: «Ni fu ni fa»).
-- **Borrar todas:** pide confirmación, vacía `tasks` y activa `allCleared`, que hace que el mensaje de lista vacía muestre «¡Se acabó!» en grande hasta que se añade una tarea nueva (no se guarda; al recargar vuelve el mensaje normal).
+- **Borrar todas:** pide confirmación en dos toques (no usar `confirm()`, que algunos visores de iOS no muestran), vacía `tasks` y activa `allCleared`, que hace que el mensaje de lista vacía muestre «¡Se acabó!» en grande hasta que se añade una tarea nueva (no se guarda; al recargar vuelve el mensaje normal).
 - **Estilos:** colores definidos como variables CSS en `:root`, con variante oscura mediante `prefers-color-scheme: dark`. Usar esas variables en lugar de colores fijos.
 
 ## Convenciones

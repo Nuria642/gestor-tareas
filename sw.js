@@ -1,6 +1,6 @@
 // Guarda una copia de la app en el móvil para que abra sin conexión.
 // Al cambiar cualquier archivo de la app, subir el número de versión.
-const CACHE = 'gestor-tareas-v2';
+const CACHE = 'gestor-tareas-v3';
 const FILES = [
   './',
   './index.html',

@@ -153,6 +153,7 @@
       padding: .3rem .5rem;
     }
     .link-btn:hover { color: var(--danger); }
+    .link-btn.confirming { color: #fff; background: var(--danger); font-weight: 600; }
     ul { list-style: none; margin: 0; padding: 0; }
     li {
       display: flex;
@@ -399,8 +400,25 @@
       render();
     });
 
+    // Confirmación en dos toques (en vez de confirm(), que algunos visores del iPhone no muestran):
+    // el primer toque pide confirmar; si no se vuelve a pulsar en 4 segundos, se cancela.
+    const CLEAR_ALL_TEXT = clearAllBtn.textContent;
+    let clearAllTimer = null;
+
+    function resetClearAll() {
+      clearTimeout(clearAllTimer);
+      clearAllBtn.textContent = CLEAR_ALL_TEXT;
+      clearAllBtn.classList.remove('confirming');
+    }
+
     clearAllBtn.addEventListener('click', () => {
-      if (!confirm('¿Seguro que quieres borrar todas las tareas? No se puede deshacer.')) return;
+      if (!clearAllBtn.classList.contains('confirming')) {
+        clearAllBtn.textContent = '¿Seguro? Pulsa otra vez';
+        clearAllBtn.classList.add('confirming');
+        clearAllTimer = setTimeout(resetClearAll, 4000);
+        return;
+      }
+      resetClearAll();
       tasks = [];
       allCleared = true;
       save();

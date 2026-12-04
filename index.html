@@ -164,6 +164,7 @@
     li:hover .delete, li .delete:focus { opacity: 1; }
     li .delete:hover { color: var(--danger); }
     .empty { text-align: center; color: var(--muted); padding: 1.5rem 0 .5rem; }
+    .empty.the-end { font-size: 2rem; font-weight: 800; color: var(--text); }
   </style>
 </head>
 <body>
@@ -187,7 +188,10 @@
           <button type="button" data-filter="pending" aria-pressed="false">Pendientes</button>
           <button type="button" data-filter="done" aria-pressed="false">Completadas</button>
         </div>
-        <button type="button" id="clear-done" class="link-btn">Borrar completadas</button>
+        <div>
+          <button type="button" id="clear-done" class="link-btn">Borrar completadas</button>
+          <button type="button" id="clear-all" class="link-btn">Borrar todas</button>
+        </div>
       </div>
 
       <ul id="task-list"></ul>
@@ -211,10 +215,13 @@
     const counter = document.getElementById('counter');
     const empty = document.getElementById('empty');
     const clearDoneBtn = document.getElementById('clear-done');
+    const clearAllBtn = document.getElementById('clear-all');
     const filterButtons = document.querySelectorAll('[data-filter]');
 
     let tasks = load();
     let filter = 'all';
+    // Se activa al pulsar «Borrar todas» para mostrar «¡Se acabó!» hasta que se añada otra tarea.
+    let allCleared = false;
 
     function load() {
       try {
@@ -232,6 +239,7 @@
 
     function addTask(title, priority) {
       tasks.push({ id: crypto.randomUUID(), title, priority, done: false, createdAt: Date.now() });
+      allCleared = false;
       save();
       render();
     }
@@ -304,11 +312,15 @@
       const pending = tasks.filter(t => !t.done).length;
       counter.textContent = `${pending} ${pending === 1 ? 'tarea pendiente' : 'tareas pendientes'}`;
       clearDoneBtn.hidden = !tasks.some(t => t.done);
+      clearAllBtn.hidden = tasks.length === 0;
 
       empty.hidden = visible.length > 0;
-      empty.textContent = tasks.length === 0
-        ? 'No hay tareas todavía. ¡Añade la primera!'
-        : 'No hay tareas en esta vista.';
+      empty.classList.toggle('the-end', allCleared);
+      empty.textContent = allCleared
+        ? '¡Se acabó!'
+        : tasks.length === 0
+          ? 'No hay tareas todavía. ¡Añade la primera!'
+          : 'No hay tareas en esta vista.';
     }
 
     form.addEventListener('submit', e => {
@@ -330,6 +342,14 @@
 
     clearDoneBtn.addEventListener('click', () => {
       tasks = tasks.filter(t => !t.done);
+      save();
+      render();
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      if (!confirm('¿Seguro que quieres borrar todas las tareas? No se puede deshacer.')) return;
+      tasks = [];
+      allCleared = true;
       save();
       render();
     });

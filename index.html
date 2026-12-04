@@ -2,8 +2,18 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Gestor de tareas</title>
+  <!-- App instalable en el móvil (Android e iOS) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tareas">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <style>
     :root {
       --bg: #f5f6f8;
@@ -165,6 +175,39 @@
     li .delete:hover { color: var(--danger); }
     .empty { text-align: center; color: var(--muted); padding: 1.5rem 0 .5rem; }
     .empty.the-end { font-size: 2rem; font-weight: 800; color: var(--text); }
+
+    /* ===== Móvil ===== */
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      /* Respeta la «muesca» y la barra inferior de iPhone/Android */
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* En pantallas táctiles no hay «pasar el ratón»: la ✕ se ve siempre */
+    @media (hover: none) {
+      li .delete { opacity: 1; }
+    }
+    @media (max-width: 600px) {
+      main { margin: 1rem auto 2rem; padding: 0 .75rem; }
+      h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+      .card { padding: 1rem; border-radius: 14px; }
+      /* 16px evita que iPhone haga zoom al escribir */
+      input[type="text"], select { font-size: 16px; }
+      form { flex-wrap: wrap; }
+      input[type="text"] { flex: 1 1 100%; min-height: 48px; }
+      form select { flex: 1; min-height: 48px; }
+      .btn-primary { flex: 1; min-height: 48px; }
+      .toolbar { flex-direction: column; align-items: stretch; text-align: center; }
+      .filters { justify-content: center; }
+      .filters button { flex: 1; min-height: 44px; }
+      .toolbar > div:last-child { display: flex; justify-content: center; gap: .5rem; }
+      .link-btn { min-height: 44px; }
+      li { gap: .6rem; padding: .8rem .15rem; flex-wrap: wrap; }
+      li input[type="checkbox"] { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+      li .title { flex: 1 1 0; min-width: 0; }
+      li select { font-size: 14px; min-height: 36px; }
+      li .delete { min-width: 44px; min-height: 44px; font-size: 1.25rem; }
+    }
   </style>
 </head>
 <body>
@@ -355,6 +398,12 @@
     });
 
     render();
+
+    // Modo sin conexión: solo funciona si la app se sirve desde una dirección web (http/https),
+    // no al abrir el archivo directamente.
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js');
+    }
   </script>
 </body>
 </html>

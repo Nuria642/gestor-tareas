@@ -9,11 +9,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Proyecto
 
-Gestor de tareas web en español. Todo vive en un único archivo, `index.html`, con el CSS en un `<style>` y el JavaScript en un `<script>` al final del `<body>`. No hay dependencias, build, linter ni tests.
+Gestor de tareas web en español. La app vive en `index.html`, con el CSS en un `<style>` y el JavaScript en un `<script>` al final del `<body>`. No hay dependencias, build, linter ni tests.
+
+Es una PWA instalable en iOS y Android: `manifest.webmanifest` (nombre, colores, iconos), `icons/` (PNG 180/192/512) y `sw.js` (service worker, red primero con caché de respaldo para uso sin conexión). Al cambiar archivos de la app, subir la versión `CACHE` en `sw.js`. El service worker solo se registra sobre http/https.
 
 ## Ejecutar
 
-Abrir `index.html` directamente en el navegador (en Windows: `start index.html`). No hace falta servidor.
+Abrir `index.html` directamente en el navegador (en Windows: `start index.html`). No hace falta servidor. Para instalarla en el móvil hay que publicarla en una dirección https (p. ej. GitHub Pages).
+
+Estilos móviles: bloque `@media (max-width: 600px)` y `@media (hover: none)` al final del `<style>`; zonas táctiles de al menos 44px e inputs a 16px (evita el zoom de iOS).
 
 ## Arquitectura (`index.html`)
 

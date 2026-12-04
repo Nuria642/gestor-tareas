@@ -2,6 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Reglas de comunicación
+
+- Responder siempre en español.
+- Después de cada cambio de código, explicar brevemente qué se ha cambiado y por qué, como para alguien que hace 20 años que no programa: lenguaje sencillo, sin jerga moderna sin explicar (si aparece un término como `localStorage` o «listener», aclararlo en pocas palabras) y unas pocas frases, no un tutorial.
+
 ## Proyecto
 
 Gestor de tareas web en español. Todo vive en un único archivo, `index.html`, con el CSS en un `<style>` y el JavaScript en un `<script>` al final del `<body>`. No hay dependencias, build, linter ni tests.

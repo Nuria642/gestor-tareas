@@ -84,6 +84,27 @@
     .prio-alta  { color: var(--prio-alta);  border-color: var(--prio-alta); }
     .prio-media { color: var(--prio-media); border-color: var(--prio-media); }
     .prio-baja  { color: var(--prio-baja);  border-color: var(--prio-baja); }
+
+    /* Tareas urgentes: prioridad alta y sin completar */
+    li.urgent { animation: parpadeo 1s ease-in-out infinite; }
+    @keyframes parpadeo {
+      0%, 100% { background: transparent; }
+      50%      { background: color-mix(in srgb, var(--prio-alta) 22%, transparent); }
+    }
+    .prio-msg {
+      display: block;
+      font-size: .8rem;
+    }
+    .msg-alta  { color: var(--prio-alta); font-weight: 700; }
+    .msg-media { color: var(--prio-media); }
+    .msg-baja  { color: var(--prio-baja); }
+    /* Si el sistema pide reducir animaciones, se deja fijo en lugar de parpadear */
+    @media (prefers-reduced-motion: reduce) {
+      li.urgent {
+        animation: none;
+        background: color-mix(in srgb, var(--prio-alta) 15%, transparent);
+      }
+    }
     button {
       font: inherit;
       cursor: pointer;
@@ -177,6 +198,11 @@
   <script>
     const STORAGE_KEY = 'gestor-tareas';
     const PRIORITIES = { alta: 'Alta', media: 'Media', baja: 'Baja' };
+    const PRIORITY_MESSAGES = {
+      alta: '🔥 ¡Corre muchísima prisa!',
+      media: 'Esto es poca cosa',
+      baja: 'Ni fu ni fa',
+    };
 
     const form = document.getElementById('task-form');
     const input = document.getElementById('task-input');
@@ -237,7 +263,8 @@
 
       list.replaceChildren(...visible.map(task => {
         const li = document.createElement('li');
-        li.className = task.done ? 'done' : '';
+        const urgent = task.priority === 'alta' && !task.done;
+        li.className = task.done ? 'done' : urgent ? 'urgent' : '';
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
@@ -248,6 +275,12 @@
         const title = document.createElement('span');
         title.className = 'title';
         title.textContent = task.title;
+        if (!task.done) {
+          const msg = document.createElement('span');
+          msg.className = `prio-msg msg-${task.priority}`;
+          msg.textContent = PRIORITY_MESSAGES[task.priority];
+          title.append(msg);
+        }
 
         const prio = document.createElement('select');
         prio.className = `prio-${task.priority}`;

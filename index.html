@@ -15,6 +15,9 @@
       --accent-hover: #1d4ed8;
       --danger: #dc2626;
       --done: #9ca3af;
+      --prio-alta: #dc2626;
+      --prio-media: #b45309;
+      --prio-baja: #15803d;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -27,6 +30,9 @@
         --accent-hover: #60a5fa;
         --danger: #f87171;
         --done: #6b7280;
+        --prio-alta: #f87171;
+        --prio-media: #fbbf24;
+        --prio-baja: #4ade80;
       }
     }
     * { box-sizing: border-box; }
@@ -60,6 +66,24 @@
       border-radius: 8px;
     }
     input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    select {
+      font: inherit;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .5rem .6rem;
+      cursor: pointer;
+    }
+    li select {
+      font-size: .8rem;
+      padding: .15rem .4rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .prio-alta  { color: var(--prio-alta);  border-color: var(--prio-alta); }
+    .prio-media { color: var(--prio-media); border-color: var(--prio-media); }
+    .prio-baja  { color: var(--prio-baja);  border-color: var(--prio-baja); }
     button {
       font: inherit;
       cursor: pointer;
@@ -127,6 +151,11 @@
     <section class="card">
       <form id="task-form">
         <input type="text" id="task-input" placeholder="¿Qué hay que hacer?" autocomplete="off" required aria-label="Nueva tarea">
+        <select id="task-priority" aria-label="Prioridad">
+          <option value="alta">Alta</option>
+          <option value="media" selected>Media</option>
+          <option value="baja">Baja</option>
+        </select>
         <button type="submit" class="btn-primary">Añadir</button>
       </form>
 
@@ -147,9 +176,11 @@
 
   <script>
     const STORAGE_KEY = 'gestor-tareas';
+    const PRIORITIES = { alta: 'Alta', media: 'Media', baja: 'Baja' };
 
     const form = document.getElementById('task-form');
     const input = document.getElementById('task-input');
+    const prioritySelect = document.getElementById('task-priority');
     const list = document.getElementById('task-list');
     const counter = document.getElementById('counter');
     const empty = document.getElementById('empty');
@@ -161,7 +192,9 @@
 
     function load() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        // Las tareas guardadas antes de existir la prioridad pasan a «Media».
+        return saved.map(t => ({ ...t, priority: PRIORITIES[t.priority] ? t.priority : 'media' }));
       } catch {
         return [];
       }
@@ -171,8 +204,15 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     }
 
-    function addTask(title) {
-      tasks.push({ id: crypto.randomUUID(), title, done: false, createdAt: Date.now() });
+    function addTask(title, priority) {
+      tasks.push({ id: crypto.randomUUID(), title, priority, done: false, createdAt: Date.now() });
+      save();
+      render();
+    }
+
+    function setPriority(id, priority) {
+      const task = tasks.find(t => t.id === id);
+      if (task) task.priority = priority;
       save();
       render();
     }
@@ -209,6 +249,14 @@
         title.className = 'title';
         title.textContent = task.title;
 
+        const prio = document.createElement('select');
+        prio.className = `prio-${task.priority}`;
+        prio.setAttribute('aria-label', 'Prioridad de la tarea');
+        for (const [value, label] of Object.entries(PRIORITIES)) {
+          prio.add(new Option(label, value, false, value === task.priority));
+        }
+        prio.addEventListener('change', () => setPriority(task.id, prio.value));
+
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'delete';
@@ -216,7 +264,7 @@
         del.setAttribute('aria-label', 'Eliminar tarea');
         del.addEventListener('click', () => deleteTask(task.id));
 
-        li.append(checkbox, title, del);
+        li.append(checkbox, title, prio, del);
         return li;
       }));
 
@@ -234,7 +282,7 @@
       e.preventDefault();
       const title = input.value.trim();
       if (!title) return;
-      addTask(title);
+      addTask(title, prioritySelect.value);
       input.value = '';
       input.focus();
     });

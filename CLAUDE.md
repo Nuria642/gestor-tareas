@@ -17,7 +17,7 @@ Abrir `index.html` directamente en el navegador (en Windows: `start index.html`)
 
 ## Arquitectura (`index.html`)
 
-- **Estado:** un array global `tasks` con objetos `{ id, title, done, createdAt }` y una variable `filter` (`'all' | 'pending' | 'done'`).
+- **Estado:** un array global `tasks` con objetos `{ id, title, priority, done, createdAt }` (`priority`: `'alta' | 'media' | 'baja'`; `load()` asigna `'media'` a tareas antiguas sin prioridad) y una variable `filter` (`'all' | 'pending' | 'done'`).
 - **Persistencia:** `localStorage` bajo la clave `gestor-tareas`. `load()` lee y tolera JSON corrupto; `save()` serializa el array completo.
 - **Flujo de datos:** toda mutación (`addTask`, `toggleTask`, `deleteTask`, «Borrar completadas») sigue el patrón *mutar `tasks` → `save()` → `render()`*. Mantener ese patrón al añadir funcionalidades.
 - **Render:** `render()` reconstruye la lista entera con `replaceChildren` y actualiza el contador, el mensaje de lista vacía y la visibilidad de «Borrar completadas». Los listeners de cada tarea se crean dentro de `render()`.

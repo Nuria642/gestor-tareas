@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Gestor de tareas web en español. La app vive en `index.html`, con el CSS en un `<style>` y el JavaScript en un `<script>` al final del `<body>`. No hay dependencias, build, linter ni tests.
 
-Es una PWA instalable en iOS y Android: `manifest.webmanifest` (nombre, colores, iconos), `icons/` (PNG 180/192/512) y `sw.js` (service worker, red primero con caché de respaldo para uso sin conexión). Al cambiar archivos de la app, subir la versión `CACHE` en `sw.js`. El service worker solo se registra sobre http/https.
+Es una PWA instalable en iOS y Android: `manifest.json` (nombre, colores, iconos, `display: standalone`), `icons/` (`icon.svg` como favicon y PNG 180/192/512) y `sw.js` (service worker, red primero con caché de respaldo para uso sin conexión). Al cambiar archivos de la app, subir la versión `CACHE` en `sw.js`. El service worker solo se registra sobre http/https.
 
 ## Ejecutar
 

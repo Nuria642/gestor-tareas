@@ -58,7 +58,24 @@
       margin: 3rem auto;
       padding: 0 1rem;
     }
-    h1 { margin: 0 0 1.5rem; font-size: 1.75rem; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+      margin: 0 0 1.5rem;
+    }
+    h1 { margin: 0; font-size: 1.75rem; }
+    .pending-count {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      padding: .35rem .9rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pending-count.all-done { background: var(--prio-baja); }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -190,7 +207,8 @@
     }
     @media (max-width: 600px) {
       main { margin: 1rem auto 2rem; padding: 0 .75rem; }
-      h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+      header { margin-bottom: 1rem; }
+      h1 { font-size: 1.5rem; }
       .card { padding: 1rem; border-radius: 14px; }
       /* 16px evita que iPhone haga zoom al escribir */
       input[type="text"], select { font-size: 16px; }
@@ -213,7 +231,10 @@
 </head>
 <body>
   <main>
-    <h1>Gestor de tareas</h1>
+    <header>
+      <h1>Gestor de tareas</h1>
+      <span id="counter" class="pending-count" role="status" aria-live="polite"></span>
+    </header>
     <section class="card">
       <form id="task-form">
         <input type="text" id="task-input" placeholder="¿Qué hay que hacer?" autocomplete="off" required aria-label="Nueva tarea">
@@ -226,7 +247,6 @@
       </form>
 
       <div class="toolbar">
-        <span id="counter"></span>
         <div class="filters" role="group" aria-label="Filtrar tareas">
           <button type="button" data-filter="all" aria-pressed="true">Todas</button>
           <button type="button" data-filter="pending" aria-pressed="false">Pendientes</button>
@@ -364,7 +384,10 @@
       }));
 
       const pending = tasks.filter(t => !t.done).length;
-      counter.textContent = `${pending} ${pending === 1 ? 'tarea pendiente' : 'tareas pendientes'}`;
+      counter.textContent = pending === 0
+        ? '✓ Nada pendiente'
+        : `${pending} ${pending === 1 ? 'tarea pendiente' : 'tareas pendientes'}`;
+      counter.classList.toggle('all-done', pending === 0);
       clearDoneBtn.hidden = !tasks.some(t => t.done);
       clearAllBtn.hidden = tasks.length === 0;
 
